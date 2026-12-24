@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "company": "SYNTHETIC • Mavi Kutu Demo / Fictional Business",
+  "entries": [
+    {
+      "id": "KB-001",
+      "source": "https://mavikutu.example.invalid/policy/shipping",
+      "revision": "2026-12-24",
+      "intents": [
+        "kargo",
+        "kargom",
+        "teslimat",
+        "teslim edilir",
+        "shipping",
+        "delivery",
+        "ship"
+      ],
+      "tr": "Standart kargo, sipariş onaylandıktan sonra iki ila dört iş günü içinde teslim edilir. Bu süre örnek şirketin kurgusal genel politikasıdır.",
+      "en": "Standard shipping takes two to four business days after order confirmation. This is the fictional example company's general policy."
+    },
+    {
+      "id": "KB-002",
+      "source": "https://mavikutu.example.invalid/policy/returns",
+      "revision": "2026-12-24",
+      "intents": [
+        "iade",
+        "iadeler",
+        "return",
+        "returns",
+        "return policy"
+      ],
+      "tr": "Kurgusal örnek şirket, kullanılmamış ürünler için teslimattan itibaren on dört gün içinde iade talebi kabul eder. Bir talep için insan destek ekibine başvurulur.",
+      "en": "The fictional example company accepts return requests for unused items within fourteen days of delivery. Contact human support to submit a request."
+    },
+    {
+      "id": "KB-003",
+      "source": "https://mavikutu.example.invalid/policy/contact",
+      "revision": "2026-12-24",
+      "intents": [
+        "destek saatleri",
+        "calisma saatleri",
+        "mesai",
+        "support hours",
+        "business hours",
+        "opening hours"
+      ],
+      "tr": "Kurgusal destek saatleri pazartesiden cumaya, Türkiye saatiyle sabah dokuz ile akşam beş arasıdır.",
+      "en": "Fictional support hours are Monday through Friday, nine a.m. to five p.m. Türkiye time."
+    }
+  ]
+}

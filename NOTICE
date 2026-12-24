@@ -1,0 +1,12 @@
+ASAYTECH Voice Support
+Independent implementation, 2026 ASAYTECH / Asay60.
+
+Architecture inspiration: Shubham Saboo and contributors, Awesome LLM Apps,
+Customer Support Voice Agent (Apache License 2.0).
+https://github.com/Shubhamsaboo/awesome-llm-apps/tree/4e7cb56c5d241f000c744a4cbb7246666c8b5f09/voice_ai_agents/customer_support_voice_agent
+Reference commit: 4e7cb56c5d241f000c744a4cbb7246666c8b5f09.
+
+No upstream source code was copied or renamed. This original single-module
+implementation replaces API, embedding, crawler, database and TTS dependencies
+with deterministic local evidence lookup and an explicit transcript adapter.
+No upstream affiliation or endorsement is implied.
