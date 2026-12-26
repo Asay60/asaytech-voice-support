@@ -1,6 +1,6 @@
 # ASAYTECH Voice Support
 
-**v0.1.0 — offline, text-first Turkish/English customer support. Voice-ready, not a live phone or audio agent.**
+**v0.2.0 — offline, text-first Turkish/English customer support. Voice-ready, not a live phone or audio agent.**
 
 An evidence-bound helpdesk for businesses that want to prototype support before connecting an external model, telephony, or speech system. The example customer policies are wholly fictional. No account changes, payment, live call, audio synthesis, model or network request occurs.
 
@@ -21,6 +21,19 @@ python -X utf8 support.py jsonl --input examples/demo.jsonl
 ```
 
 In bash: `python -X utf8 support.py jsonl --input examples/demo.jsonl`. See [example responses](examples/demo-responses.jsonl). Never put real customer information into shell command arguments; shell history or surrounding applications may retain it. The CLI is a local demo and should not be exposed directly to public/untrusted users.
+
+## Offline review queue
+
+Run the first command repeatedly to preview the same JSON. The second creates a new local file and refuses to overwrite an existing path. Use only synthetic final transcripts and the bundled policies.
+
+```text
+python -X utf8 support.py triage --input examples/demo.jsonl
+python -X utf8 support.py triage --input examples/demo.jsonl --output review.json
+```
+
+The demo yields three policy answers, one clarification, one unknown and one escalation. Only escalations enter `review_queue` (here `SYN-0004`). No transfer or account action occurs. `summary` counts routes and required reviews. Each item in `records` contains a batch-local ID based on line position, language, status, fixed reason code, policy IDs for answers only, and review and handoff flags. Reordering input changes ID assignments. The audit omits transcripts, replies and contact details.
+
+Use 1–1,000 UTF-8 JSONL events in the [adapter format](docs/adapter.md), one per line (16,384 characters including the line ending, up to 1,000 per transcript). Invalid batches fail before export. Exit code 2 signals an input or file error.
 
 ## Workflow
 

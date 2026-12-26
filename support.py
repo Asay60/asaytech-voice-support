@@ -167,6 +167,75 @@ def handle_event(agent: SupportAgent,event: dict) -> dict:
         raise ValueError("Invalid transcript event")
     return agent.ask(event["text"],event["language"])
 
+MAX_BATCH = 1000
+DEMO_EVIDENCE = {"KB-001", "KB-002", "KB-003"}
+
+
+def unique_fields(pairs):
+    event = dict(pairs)
+    if len(event) != len(pairs):
+        raise ValueError("Duplicate event field")
+    return event
+
+
+def triage_batch(agent: SupportAgent, stream) -> dict:
+    """Project validated engine decisions into a bounded, text-free audit."""
+    records = []
+    queue = []
+    counts = dict.fromkeys(("answered", "clarify", "unknown", "escalate"), 0)
+    while line := stream.readline(MAX_LINE + 1):
+        if len(line) > MAX_LINE or len(records) >= MAX_BATCH:
+            raise ValueError("Batch limit exceeded")
+        event = json.loads(line, object_pairs_hook=unique_fields)
+        result = handle_event(agent, event)
+        status = result["status"]
+        counts[status] += 1
+        request_id = f"SYN-{len(records) + 1:04d}"
+        review = result["action"] == "human_review_required"
+        if review:
+            queue.append(request_id)
+        evidence = [item["id"] for item in result["citations"]]
+        if not DEMO_EVIDENCE.issuperset(evidence):
+            raise ValueError("Unexpected demo evidence")
+        records.append({
+            "request_id": request_id,
+            "language": result["language"],
+            "status": status,
+            "reason": result["reason"],
+            "evidence_ids": evidence,
+            "human_review_required": review,
+            "handoff_performed": False,
+        })
+    if not records:
+        raise ValueError("Empty batch")
+    return {
+        "records": records,
+        "review_queue": queue,
+        "summary": {"total": len(records), "by_status": counts, "review_required": len(queue)},
+    }
+
+
+def run_triage(args) -> int:
+    try:
+        if args.kb != DEFAULT_KB:
+            raise ValueError("Only the bundled policies are supported")
+        agent = SupportAgent(load_kb(DEFAULT_KB))
+        with args.input.open(encoding="utf-8-sig") as stream:
+            audit = triage_batch(agent, stream)
+        report = json.dumps(audit, indent=2) + "\n"
+        if args.output:
+            with args.output.open("x", encoding="utf-8", newline="\n") as target:
+                target.write(report)
+        else:
+            sys.stdout.write(report)
+        return 0
+    except FileExistsError:
+        print("Output already exists. Choose a new file.", file=sys.stderr)
+    except (ValueError, OSError, RecursionError):
+        print("Triage failed. Check the demo policies, input and output.", file=sys.stderr)
+    return 2
+
+
 def main(argv=None) -> int:
     parser=argparse.ArgumentParser(description="Offline voice-ready support demo (text only)")
     parser.add_argument("--kb",type=Path,default=DEFAULT_KB)
@@ -176,7 +245,12 @@ def main(argv=None) -> int:
     ask.add_argument("--language",choices=LANGUAGES,default="tr")
     jsonl=sub.add_parser("jsonl",help="Process transcript events from stdin or a local UTF-8 file")
     jsonl.add_argument("--input",type=Path,help="Local synthetic event file; defaults to stdin")
+    triage = sub.add_parser("triage", help="Audit synthetic final transcripts offline")
+    triage.add_argument("--input", type=Path, required=True, help="Local synthetic JSONL file")
+    triage.add_argument("--output", type=Path, help="New local JSON file (default: stdout)")
     args=parser.parse_args(argv)
+    if args.command == "triage":
+        return run_triage(args)
     try:
         agent=SupportAgent(load_kb(args.kb))
         if args.command=="ask":

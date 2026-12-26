@@ -1,6 +1,6 @@
 # ASAYTECH Sesli Müşteri Destek Akışı
 
-**v0.1.0 — Türkçe/İngilizce, çevrimdışı çalışan, metin öncelikli ses entegrasyonuna hazır prototip. Telefon görüşmesi veya ses üretimi değildir.**
+**v0.2.0 — Türkçe/İngilizce, çevrimdışı çalışan, metin öncelikli ses entegrasyonuna hazır prototip. Telefon görüşmesi veya ses üretimi değildir.**
 
 Bir işletmenin onaylı destek politikasından kaynaklı cevap, bilinmeyen soruda çekimser cevap, belirsizlikte netleştirme, kişisel veri veya hesap işlemi isteğinde yetkili insana yönlendirme kararı oluşturur. Örnek işletme ve politikalar tamamen kurgusaldır. Hiçbir gerçek müşteri, hesap, ödeme, ses kaydı, ağ veya ücretli API kullanılmaz.
 
@@ -16,6 +16,19 @@ python -X utf8 -m unittest discover -s tests -v
 ```
 
 İlk örnekte KB-001 politikasına dayanan Türkçe yanıt, ikinci örnekte işlem yapmadan insan incelemesi kararı döner. [Örnek sonuçlar](examples/demo-responses.jsonl). Gerçek kişisel bilgileri komut satırına yazmayın; kabuk ve çevre uygulamalar geçmiş kaydedebilir.
+
+## Çevrimdışı inceleme kuyruğu
+
+İlk komut her çalıştırmada aynı JSON çıktısını gösterir. İkinci komut yeni bir yerel dosya oluşturur ve mevcut dosyanın üzerine yazmayı reddeder. Yalnızca sentetik nihai konuşma metinlerini ve paketle gelen politikaları kullanın.
+
+```text
+python -X utf8 support.py triage --input examples/demo.jsonl
+python -X utf8 support.py triage --input examples/demo.jsonl --output review.json
+```
+
+Örnekte üç politika yanıtı, bir netleştirme isteği, bir bilinmeyen konu ve bir inceleme talebi vardır. Yalnızca `escalate` durumundaki kayıtlar `review_queue` listesine girer (örnekte `SYN-0004`). Gerçek aktarım veya hesap işlemi yapılmaz. `summary` durum ve inceleme sayılarını verir. `records` her satır için parti içindeki sıraya göre kimlik, dil, durum, sabit gerekçe kodu, yalnızca yanıtlanan sorular için politika kimlikleri, inceleme gereksinimi ve aktarım durumunu içerir. Sıra değişirse kimlik eşleşmeleri değişir. Konuşma metni, yanıt ve iletişim bilgileri kayda girmez.
+
+[Bağdaştırıcı biçiminde](docs/adapter.md) 1–1.000 UTF-8 JSONL olayı kullanın. Her satırda tek olay olmalıdır (satır sonu dahil en fazla 16.384 karakter, konuşma metni en fazla 1.000 karakter). Geçersiz girdi varsa dosya oluşturulmaz. Girdi veya dosya hatasında çıkış kodu 2 olur.
 
 ## Çıktı
 
